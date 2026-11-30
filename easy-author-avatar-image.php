@@ -104,12 +104,25 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 
 		public function author_save_custom_img( $user_id ) {
 
-			if ( ! current_user_can( 'edit_user', $user_id ) ) {
-				return false;
+			// Match the render check: the field is only shown to users who can upload files.
+			if ( ! current_user_can( 'edit_user', $user_id ) || ! current_user_can( 'upload_files' ) ) {
+				return;
 			}
 
-			/* phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotValidated */
-			update_user_meta( $user_id, 'easy-author-avatar-profile-image', sanitize_text_field( wp_unslash( $_POST['easy-author-avatar-image-id'] ) ) );
+			// Core verifies the update-user_{$user_id} nonce before this hook fires.
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+			if ( ! isset( $_POST['easy-author-avatar-image-id'] ) ) {
+				return;
+			}
+
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$attachment_id = absint( wp_unslash( $_POST['easy-author-avatar-image-id'] ) );
+
+			if ( $attachment_id ) {
+				update_user_meta( $user_id, 'easy-author-avatar-profile-image', $attachment_id );
+			} else {
+				delete_user_meta( $user_id, 'easy-author-avatar-profile-image' );
+			}
 		}
 
 		public function get_easy_author_image( $avatar, $id_or_email, $size, $default, $alt ) {
