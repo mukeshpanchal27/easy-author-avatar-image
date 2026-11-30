@@ -119,6 +119,10 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 			$attachment_id = absint( wp_unslash( $_POST['easy-author-avatar-image-id'] ) );
 
 			if ( $attachment_id ) {
+				// Only accept image attachments.
+				if ( ! wp_attachment_is_image( $attachment_id ) ) {
+					return;
+				}
 				update_user_meta( $user_id, 'easy-author-avatar-profile-image', $attachment_id );
 			} else {
 				delete_user_meta( $user_id, 'easy-author-avatar-profile-image' );
