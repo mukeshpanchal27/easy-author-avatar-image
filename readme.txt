@@ -2,8 +2,8 @@
 Contributors: mukesh27
 Tags: avatar, user profile, gravatar, custom photo, profile
 Donate link: https://www.paypal.com/paypalme/mukeshpanchal27
-Tested up to: 7.0
-Stable tag: 1.5.1
+Tested up to: 7.2
+Stable tag: 1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,16 @@ In addition, if you like the plugin then I'd love for you to leave a review. Tel
 1. Upload Custom Avatar Image
 
 == Changelog ==
+
+= 1.6 =
+* Fix: Saving a profile without upload permission no longer removes the avatar or shows a PHP warning
+* Fix: Only image attachments can be saved as the avatar
+* Fix: Show the default avatar when the avatar image has been deleted
+* Fix: Remove avatar data when the avatar image is deleted
+* Fix: Show the custom avatar when get_avatar() receives a user or post object
+* Fix: Delete avatar data for all users when the plugin is uninstalled
+* Dev - Bump WordPress "Tested up to" to 7.2.
+* Dev - Bump WordPress "Requires at least" to 6.9.
 
 = 1.5.1 =
 * Added: Added compatibility for latest WordPress version of 7.0

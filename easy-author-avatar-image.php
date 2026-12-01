@@ -2,10 +2,10 @@
 /**
  * Plugin Name: Easy Author Avatar Image
  * Description: Upload an author image right from your profile page with the click of a button.
- * Version: 1.5.1
+ * Version: 1.6
  * Author: Mukesh Panchal
  * Author URI: https://mukeshpanchal.com/
- * Requires at least: 6.8
+ * Requires at least: 6.9
  * Requires PHP: 7.4
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 	class easy_author_avatar_image {
 		private $plugin_name = 'easy-author-avatar-image';
-		private $version = '1.5.1';
+		private $version = '1.6';
 
 		public function __construct() {
 			add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_styles_scripts' ] );
