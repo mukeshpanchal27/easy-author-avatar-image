@@ -142,6 +142,10 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 			if ( is_numeric( $id_or_email ) ) {
 				$id = (int) $id_or_email;
 				$user = get_user_by( 'id' , $id );
+			} elseif ( $id_or_email instanceof WP_User ) {
+				$user = $id_or_email;
+			} elseif ( $id_or_email instanceof WP_Post ) {
+				$user = get_user_by( 'id', (int) $id_or_email->post_author );
 			} elseif ( is_object( $id_or_email ) ) {
 				if ( ! empty( $id_or_email->user_id ) ) {
 					$id = (int) $id_or_email->user_id;
