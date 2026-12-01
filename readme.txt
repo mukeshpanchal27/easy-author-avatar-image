@@ -11,7 +11,7 @@ Upload an author image right from your profile page with the click of a button.
 
 == Description ==
 
-Easy Author Avatar Image gives you the option do you exactly that - easily add an author image to your profile page. Once you install this plugin, you'll have a new option in the Your Profile tab (under Users) called Profile Picture, complete with a media upload box that allows you to upload your very own author picture. 
+Easy Author Avatar Image gives you the option to do exactly that - easily add an author image to your profile page. Once you install this plugin, you'll have a new option in the Your Profile tab (under Users) called Profile Picture, complete with a media upload box that allows you to upload your very own author picture. 
 
 Whether you call it an avatar, an author image, or an author picture, Easy Author Avatar Image is a "Works Out Of The Box" solution to a common problem.
 
@@ -32,8 +32,7 @@ If you find this plugin useful, please leave a good rating and consider checking
 3. Click on Upload.
 4. Find the file you downloaded (easy-author-avatar-image.zip) and upload it.
 5. Activate the plugin through the 'Plugins' menu in WordPress
-6. Go to Easy Author Avatar Image Settings and Enable Profile Section.
-7. Go to Users->Your Profile and get started! If you have multiple users, they all can log in and upload an image, too. 
+6. Go to Users->Profile, or click Add Profile Picture under the plugin name on the Plugins screen, and get started! Users who can upload files, such as Authors, Editors and Administrators, can set their own image. Administrators can also set an image for other users.
 
 == Frequently Asked Questions ==
 
@@ -50,7 +49,7 @@ Yes. this plugin is translated ready. But If your language is not available you 
 
 = Where can I suggest a new feature or report a bug? =
 
-Please use [the issue tracker on Enhanced Comment Validation's GitHub repo](https://github.com/mukeshpanchal27/easy-author-avatar-image/issues) as it's easier to keep track of issues there, rather than on the wordpress.org support forums.
+Please use [the issue tracker on Easy Author Avatar Image's GitHub repo](https://github.com/mukeshpanchal27/easy-author-avatar-image/issues) as it's easier to keep track of issues there, rather than on the wordpress.org support forums.
 
 = Do you accept donations? =
 
