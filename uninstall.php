@@ -28,6 +28,9 @@ if ( is_multisite() ) {
 
 eaai_delete_plugin_option();
 
+// User meta is shared by all sites on a network, so delete it once.
+delete_metadata( 'user', 0, 'easy-author-avatar-profile-image', '', true );
+
 /**
  * Delete the current site's option.
  */
