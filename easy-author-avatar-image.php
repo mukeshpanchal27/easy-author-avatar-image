@@ -149,14 +149,18 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 				$get_avatar = get_user_meta( $user->ID, 'easy-author-avatar-profile-image', true );
 				if ( $get_avatar ) {
 					$avatar_url = wp_get_attachment_image_url( $get_avatar );
-					$avatar = sprintf(
-						"<img alt='%s' src='%s' class='avatar avatar-%d photo' height='%d' width='%d' />",
-						esc_attr( $alt ),
-						esc_url( $avatar_url ),
-						esc_attr( $size ),
-						esc_attr( $size ),
-						esc_attr( $size )
-					);
+
+					// Keep the default avatar when the attachment no longer exists.
+					if ( $avatar_url ) {
+						$avatar = sprintf(
+							"<img alt='%s' src='%s' class='avatar avatar-%d photo' height='%d' width='%d' />",
+							esc_attr( $alt ),
+							esc_url( $avatar_url ),
+							esc_attr( $size ),
+							esc_attr( $size ),
+							esc_attr( $size )
+						);
+					}
 				}
 			}
 			return $avatar;
