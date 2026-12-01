@@ -5,7 +5,7 @@
  * Version: 1.6
  * Author: Mukesh Panchal
  * Author URI: https://mukeshpanchal.com/
- * Requires at least: 6.8
+ * Requires at least: 6.9
  * Requires PHP: 7.4
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
