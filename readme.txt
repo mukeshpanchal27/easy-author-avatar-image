@@ -71,6 +71,7 @@ In addition, if you like the plugin then I'd love for you to leave a review. Tel
 * Fix: Remove avatar data when the avatar image is deleted
 * Fix: Show the custom avatar when get_avatar() receives a user or post object
 * Fix: Delete avatar data for all users when the plugin is uninstalled
+* Dev - Bump WordPress "Tested up to" to 7.2.
 
 = 1.5.1 =
 * Added: Added compatibility for latest WordPress version of 7.0
