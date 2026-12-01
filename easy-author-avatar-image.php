@@ -26,6 +26,7 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 			add_action( 'personal_options_update', [ $this, 'author_save_custom_img' ] );
 			add_action( 'edit_user_profile_update', [ $this, 'author_save_custom_img' ] );
 			add_filter( 'get_avatar', [ $this, 'get_easy_author_image' ], 10, 5 );
+			add_action( 'delete_attachment', [ $this, 'delete_avatar_meta_for_attachment' ] );
 
 			add_action( 'wp_head', [ $this, 'eaai_render_generator' ] );
 
@@ -100,6 +101,11 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 				</table>
 			</div>
 		<?php
+		}
+
+		public function delete_avatar_meta_for_attachment( $post_id ) {
+			// Remove this attachment from every user who uses it as their avatar.
+			delete_metadata( 'user', 0, 'easy-author-avatar-profile-image', $post_id, true );
 		}
 
 		public function author_save_custom_img( $user_id ) {
