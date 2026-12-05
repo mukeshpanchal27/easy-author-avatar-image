@@ -60,6 +60,10 @@ In addition, if you like the plugin then I'd love for you to leave a review. Tel
 == Screenshots ==
 
 1. Upload Custom Avatar Image
+2. Choose an image from the WordPress media library
+3. Change or delete the current profile picture
+4. The custom avatar shown in a front-end comment
+5. Add Profile Picture action on the Plugins screen
 
 == Changelog ==
 
