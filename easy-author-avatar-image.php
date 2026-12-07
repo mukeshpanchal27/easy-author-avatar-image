@@ -28,13 +28,7 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 			add_filter( 'get_avatar', [ $this, 'get_easy_author_image' ], 10, 5 );
 			add_action( 'delete_attachment', [ $this, 'delete_avatar_meta_for_attachment' ] );
 
-			add_action( 'wp_head', [ $this, 'eaai_render_generator' ] );
-
 			add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), [ $this, 'eaai_plugin_action_links_add_settings' ] );
-		}
-
-		public function eaai_render_generator(): void {
-			echo '<meta name="generator" content="easy-author-avatar-image ' . esc_attr( $this->version ) . '">' . "\n";
 		}
 
 		public function enqueue_styles_scripts() {
