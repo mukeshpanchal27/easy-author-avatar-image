@@ -2,8 +2,7 @@
 /.github export-ignore
 /.wordpress-org export-ignore
 
-/*.DS_store export-ignore
-/.DS_store? export-ignore
+.DS_Store export-ignore
 
 /README.md export-ignore
 
