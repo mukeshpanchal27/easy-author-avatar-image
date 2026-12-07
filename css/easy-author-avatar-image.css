@@ -1,4 +1,4 @@
-#easy_author_avatar_image_delete_btn {
+#easy-author-avatar-image-delete-btn {
 	margin-left: 5px;
 }
 
@@ -26,7 +26,13 @@
 	vertical-align: middle;
 }
 
-.easy-author-avatar-image-hide, .form-table .user-profile-picture {
+/* Show or hide the plugin's own preview and Delete button. */
+.easy-author-avatar-image-hide {
+	display: none !important;
+}
+
+/* Hide core's Profile Picture row. The plugin's section replaces it. */
+.form-table .user-profile-picture {
 	display: none !important;
 }
 
