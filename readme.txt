@@ -3,7 +3,7 @@ Contributors: mukesh27
 Tags: avatar, user profile, gravatar, custom photo, profile
 Donate link: https://www.paypal.com/paypalme/mukeshpanchal27
 Tested up to: 7.2
-Stable tag: 1.6
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,10 @@ In addition, if you like the plugin then I'd love for you to leave a review. Tel
 1. Upload Custom Avatar Image
 
 == Changelog ==
+
+= 1.6.1 =
+* Fix: Load the plugin's CSS, JavaScript and the media library only on the profile screens, not on every admin screen
+* Fix: Apply the intended spacing between the Change and Delete profile picture buttons
 
 = 1.6 =
 * Fix: Saving a profile without upload permission no longer removes the avatar or shows a PHP warning
