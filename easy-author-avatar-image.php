@@ -27,7 +27,7 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 			add_action( 'edit_user_profile', [ $this, 'admin_author_img_upload' ] );
 			add_action( 'personal_options_update', [ $this, 'author_save_custom_img' ] );
 			add_action( 'edit_user_profile_update', [ $this, 'author_save_custom_img' ] );
-			add_filter( 'get_avatar', [ $this, 'get_easy_author_image' ], 10, 5 );
+			add_filter( 'pre_get_avatar_data', [ $this, 'filter_avatar_data' ], 10, 2 );
 			add_action( 'delete_attachment', [ $this, 'delete_avatar_meta_for_attachment' ] );
 
 			add_action( 'wp_head', [ $this, 'eaai_render_generator' ] );
@@ -142,45 +142,90 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 			}
 		}
 
-		public function get_easy_author_image( $avatar, $id_or_email, $size, $default_avatar, $alt ) {
+		/**
+		 * Use the custom avatar for every avatar WordPress builds.
+		 *
+		 * This filter runs inside get_avatar_data(), so it covers get_avatar(),
+		 * get_avatar_url(), the REST API and the block editor. Setting 'url'
+		 * here also stops WordPress from building a Gravatar URL.
+		 *
+		 * @param array $args        Avatar arguments, already processed by WordPress.
+		 * @param mixed $id_or_email User ID, email, WP_User, WP_Post or WP_Comment.
+		 * @return array Avatar arguments.
+		 */
+		public function filter_avatar_data( $args, $id_or_email ) {
+			// Another plugin has already chosen an avatar.
+			if ( isset( $args['url'] ) ) {
+				return $args;
+			}
+
+			// Keep the default avatar when it is asked for, for example on Settings > Discussion.
+			if ( ! empty( $args['force_default'] ) ) {
+				return $args;
+			}
+
+			$user_id = $this->get_avatar_user_id( $id_or_email );
+			if ( ! $user_id ) {
+				return $args;
+			}
+
+			$attachment_id = (int) get_user_meta( $user_id, 'easy-author-avatar-profile-image', true );
+			if ( ! $attachment_id ) {
+				return $args;
+			}
+
+			$size = (int) $args['size'];
+			$url  = wp_get_attachment_image_url( $attachment_id, [ $size, $size ] );
+
+			// Keep the default avatar when the attachment no longer exists.
+			if ( ! $url ) {
+				return $args;
+			}
+
+			$args['url']          = $url;
+			$args['found_avatar'] = true;
+
+			return $args;
+		}
+
+		/**
+		 * Find the user an avatar request is for, the same way get_avatar_data() does.
+		 *
+		 * @param mixed $id_or_email User ID, email, WP_User, WP_Post or WP_Comment.
+		 * @return int User ID, or 0 when no user matches.
+		 */
+		private function get_avatar_user_id( $id_or_email ) {
+			if ( is_object( $id_or_email ) && isset( $id_or_email->comment_ID ) ) {
+				$id_or_email = get_comment( $id_or_email );
+			}
 
 			$user = false;
 
 			if ( is_numeric( $id_or_email ) ) {
-				$id   = (int) $id_or_email;
-				$user = get_user_by( 'id', $id );
+				$user = get_user_by( 'id', absint( $id_or_email ) );
+			} elseif ( is_string( $id_or_email ) ) {
+				$user = get_user_by( 'email', $id_or_email );
 			} elseif ( $id_or_email instanceof WP_User ) {
 				$user = $id_or_email;
 			} elseif ( $id_or_email instanceof WP_Post ) {
 				$user = get_user_by( 'id', (int) $id_or_email->post_author );
-			} elseif ( is_object( $id_or_email ) ) {
+			} elseif ( $id_or_email instanceof WP_Comment ) {
+				// WordPress shows no avatar for some comment types, such as pingbacks.
+				if ( ! is_avatar_comment_type( get_comment_type( $id_or_email ) ) ) {
+					return 0;
+				}
+
 				if ( ! empty( $id_or_email->user_id ) ) {
-					$id   = (int) $id_or_email->user_id;
-					$user = get_user_by( 'id', $id );
+					$user = get_user_by( 'id', (int) $id_or_email->user_id );
 				}
-			} else {
-				$user = get_user_by( 'email', $id_or_email );
-			}
 
-			if ( $user ) {
-				$get_avatar = get_user_meta( $user->ID, 'easy-author-avatar-profile-image', true );
-				if ( $get_avatar ) {
-					$avatar_url = wp_get_attachment_image_url( $get_avatar );
-
-					// Keep the default avatar when the attachment no longer exists.
-					if ( $avatar_url ) {
-						$avatar = sprintf(
-							"<img alt='%s' src='%s' class='avatar avatar-%d photo' height='%d' width='%d' />",
-							esc_attr( $alt ),
-							esc_url( $avatar_url ),
-							esc_attr( $size ),
-							esc_attr( $size ),
-							esc_attr( $size )
-						);
-					}
+				// A registered user who commented while logged out.
+				if ( ! $user && ! empty( $id_or_email->comment_author_email ) ) {
+					$user = get_user_by( 'email', $id_or_email->comment_author_email );
 				}
 			}
-			return $avatar;
+
+			return $user ? (int) $user->ID : 0;
 		}
 
 		public function eaai_plugin_action_links_add_settings( $links ) {
