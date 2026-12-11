@@ -272,5 +272,5 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 		}
 	}
 
-	$easy_author_avatar_image = new easy_author_avatar_image();
+	$eaai_plugin = new easy_author_avatar_image();
 }
