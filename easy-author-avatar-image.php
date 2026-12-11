@@ -49,15 +49,15 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 
 			wp_enqueue_media();
 
-			wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/easy-author-avatar-image.js', array( 'jquery' ), $this->version, false );
+			wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/easy-author-avatar-image.js', array( 'jquery', 'wp-a11y' ), $this->version, false );
 
 			wp_localize_script(
 				$this->plugin_name,
 				'easy_author_avatar_image',
 				array(
-					'_media_title'           => __( 'Choose Image: Default Avatar', 'easy-author-avatar-image' ),
+					'_media_title'           => __( 'Choose Profile Picture', 'easy-author-avatar-image' ),
 					'_media_button_title'    => __( 'Select', 'easy-author-avatar-image' ),
-					'_delete_button_conform' => __( 'Are You Sure To Remove Profile Image', 'easy-author-avatar-image' ),
+					'_delete_button_conform' => __( 'Are you sure you want to remove this profile picture?', 'easy-author-avatar-image' ),
 					'_upload_button_text'    => __( 'Upload New Profile Picture', 'easy-author-avatar-image' ),
 					'_change_button_text'    => __( 'Change Profile Picture', 'easy-author-avatar-image' ),
 				)
@@ -101,6 +101,19 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 									<button type="button" id="easy-author-avatar-image-delete-btn" class="button easy-author-avatar-image-remove <?php echo esc_attr( $button_class ); ?>">
 										<?php esc_html_e( 'Delete profile picture', 'easy-author-avatar-image' ); ?>
 									</button>
+								</div>
+
+								<div id="easy-author-avatar-image-notice" class="notice notice-warning inline easy-author-avatar-image-notice easy-author-avatar-image-hide">
+									<p>
+										<?php
+										// Name the same button the screen shows at the bottom of the form.
+										if ( defined( 'IS_PROFILE_PAGE' ) && IS_PROFILE_PAGE ) {
+											esc_html_e( 'Press "Update Profile" to save this change.', 'easy-author-avatar-image' );
+										} else {
+											esc_html_e( 'Press "Update User" to save this change.', 'easy-author-avatar-image' );
+										}
+										?>
+									</p>
 								</div>
 							</td>
 						</tr>

@@ -2,6 +2,18 @@
 	'use strict';
 
 	var uploader;
+
+	// The change is saved only when the profile form is submitted. Tell the user.
+	function showUnsavedNotice() {
+		var notice = $( '#easy-author-avatar-image-notice' );
+
+		notice.removeClass( 'easy-author-avatar-image-hide' );
+
+		if ( window.wp && wp.a11y && wp.a11y.speak ) {
+			wp.a11y.speak( notice.text().trim() );
+		}
+	}
+
 	$(document).on('click', '.easy-author-avatar-image-upload', function () {
 
 		var attachment,
@@ -35,6 +47,7 @@
 			currentThis.text( easy_author_avatar_image._change_button_text );
 			currentThisParent.find( img ).attr( 'src', attachment.url );
 			currentThisParent.find( inputId ).attr( 'value', attachment.id );
+			showUnsavedNotice();
 		});
 
 		uploader.open();
@@ -57,6 +70,7 @@
 			currentThisParent.find( inputId ).attr( 'value', '' );
 			deleteBtn.addClass( 'easy-author-avatar-image-hide' );
 			img.addClass( 'easy-author-avatar-image-hide' );
+			showUnsavedNotice();
 		}
 
 		return false;
