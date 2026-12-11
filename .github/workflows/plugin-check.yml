@@ -1,0 +1,36 @@
+name: Plugin Check
+
+on:
+  push:
+    branches:
+      - trunk
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plugin-check:
+    name: Plugin Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+
+      # Check the same files the wordpress.org deploy ships. git archive applies
+      # the export-ignore rules from .gitattributes, as the deploy does.
+      - name: Build the plugin
+        run: |
+          mkdir -p build/easy-author-avatar-image
+          git archive HEAD | tar -x -C build/easy-author-avatar-image
+
+      - name: Run Plugin Check
+        uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+        with:
+          build-dir: build/easy-author-avatar-image
+          slug: easy-author-avatar-image
