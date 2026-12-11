@@ -198,6 +198,14 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 			$args['url']          = $url;
 			$args['found_avatar'] = true;
 
+			// Use the image's Media Library alt text when the caller gave none.
+			if ( empty( $args['alt'] ) ) {
+				$alt = trim( (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) );
+				if ( '' !== $alt ) {
+					$args['alt'] = $alt;
+				}
+			}
+
 			return $args;
 		}
 
