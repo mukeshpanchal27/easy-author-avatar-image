@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<ruleset name="Easy Author Avatar Image">
+	<description>Coding standards for the Easy Author Avatar Image plugin.</description>
+
+	<!-- What to check. -->
+	<file>.</file>
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+	<arg name="extensions" value="php"/>
+	<arg value="sp"/>
+	<arg name="colors"/>
+	<arg name="parallel" value="8"/>
+
+	<!-- Match the plugin header: WordPress 6.9 and PHP 7.4 or later. -->
+	<config name="minimum_wp_version" value="6.9"/>
+	<config name="testVersion" value="7.4-"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<rule ref="WordPress">
+		<!--
+		Each exclusion below matches the code as it is today. Remove one when the
+		code is changed to follow it.
+		-->
+
+		<!-- The plugin uses short array syntax on purpose. -->
+		<exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+
+		<!-- Some files use CRLF line endings. Converting them is a separate change. -->
+		<exclude name="Generic.Files.LineEndings"/>
+
+		<!-- The class and file names do not follow WordPress naming yet. See #28. -->
+		<exclude name="PEAR.NamingConventions.ValidClassName"/>
+		<exclude name="WordPress.Files.FileName"/>
+
+		<!-- The code has no doc comments yet. -->
+		<exclude name="Squiz.Commenting.FileComment"/>
+		<exclude name="Squiz.Commenting.ClassComment"/>
+		<exclude name="Squiz.Commenting.FunctionComment"/>
+		<exclude name="Squiz.Commenting.VariableComment"/>
+	</rule>
+
+	<!-- The text domain must match the plugin slug. -->
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="easy-author-avatar-image"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Global names must use one of the plugin's prefixes. -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="easy_author_avatar_image"/>
+				<element value="eaai"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

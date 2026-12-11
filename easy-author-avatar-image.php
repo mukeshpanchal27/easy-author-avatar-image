@@ -12,12 +12,14 @@
  * Text Domain: easy-author-avatar-image
  */
 
-if ( ! defined( 'ABSPATH' ) ) exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 	class easy_author_avatar_image {
 		private $plugin_name = 'easy-author-avatar-image';
-		private $version = '1.6.1';
+		private $version     = '1.6.1';
 
 		public function __construct() {
 			add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_styles_scripts' ] );
@@ -43,12 +45,12 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 				return;
 			}
 
-			wp_enqueue_style( $this->plugin_name, plugin_dir_url(__FILE__) . 'css/easy-author-avatar-image.css', array(), $this->version, 'all' );
+			wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/easy-author-avatar-image.css', array(), $this->version, 'all' );
 
 			wp_enqueue_media();
 
-			wp_enqueue_script( $this->plugin_name, plugin_dir_url(__FILE__) . 'js/easy-author-avatar-image.js', array( 'jquery' ), $this->version, false );
-			
+			wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/easy-author-avatar-image.js', array( 'jquery' ), $this->version, false );
+
 			wp_localize_script(
 				$this->plugin_name,
 				'easy_author_avatar_image',
@@ -71,7 +73,7 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 			$avatar     = get_user_meta( $user->ID, 'easy-author-avatar-profile-image', true );
 			$avatar_url = wp_get_attachment_image_url( $avatar );
 
-			$button_class = ! $avatar_url ? ' easy-author-avatar-image-hide': '';
+			$button_class = ! $avatar_url ? ' easy-author-avatar-image-hide' : '';
 			?>
 
 			<div class="easy-author-avatar-image-upload-wrap" id="easy-author-avatar-image-upload-wrap">
@@ -83,17 +85,17 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 						<tr class="easy-author-avatar-image-user-profile-picture">
 							<th><?php esc_html_e( 'Profile Picture', 'easy-author-avatar-image' ); ?></th>
 							<td>
-								<img class="avatar avatar-96 photo easy-author-avatar-img<?php echo esc_attr( $button_class ); ?>" id="easy-author-avatar-image-custom" src="<?php echo isset( $avatar_url ) ? esc_url( $avatar_url ) : ''; ?>" width="96" height="96" alt="" />
+								<img class="avatar avatar-96 photo easy-author-avatar-img<?php echo esc_attr( $button_class ); ?>" id="easy-author-avatar-image-custom" src="<?php echo $avatar_url ? esc_url( $avatar_url ) : ''; ?>" width="96" height="96" alt="" />
 
 								<div class="easy-author-avatar-image-upload-action">
 
 									<button type="button" class="button easy-author-avatar-image-upload" id="easy-author-avatar-image-upload">
 										<?php
-											if ( $avatar_url ) {
-												echo esc_html__( 'Change Profile Picture', 'easy-author-avatar-image' );
-											} else {
-												echo esc_html__( 'Upload New Profile Picture', 'easy-author-avatar-image' );
-											}
+										if ( $avatar_url ) {
+											echo esc_html__( 'Change Profile Picture', 'easy-author-avatar-image' );
+										} else {
+											echo esc_html__( 'Upload New Profile Picture', 'easy-author-avatar-image' );
+										}
 										?>
 									</button>
 									<button type="button" id="easy-author-avatar-image-delete-btn" class="button easy-author-avatar-image-remove <?php echo esc_attr( $button_class ); ?>">
@@ -105,7 +107,7 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 					</tbody>
 				</table>
 			</div>
-		<?php
+			<?php
 		}
 
 		public function delete_avatar_meta_for_attachment( $post_id ) {
@@ -140,27 +142,27 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 			}
 		}
 
-		public function get_easy_author_image( $avatar, $id_or_email, $size, $default, $alt ) {
+		public function get_easy_author_image( $avatar, $id_or_email, $size, $default_avatar, $alt ) {
 
 			$user = false;
 
 			if ( is_numeric( $id_or_email ) ) {
-				$id = (int) $id_or_email;
-				$user = get_user_by( 'id' , $id );
+				$id   = (int) $id_or_email;
+				$user = get_user_by( 'id', $id );
 			} elseif ( $id_or_email instanceof WP_User ) {
 				$user = $id_or_email;
 			} elseif ( $id_or_email instanceof WP_Post ) {
 				$user = get_user_by( 'id', (int) $id_or_email->post_author );
 			} elseif ( is_object( $id_or_email ) ) {
 				if ( ! empty( $id_or_email->user_id ) ) {
-					$id = (int) $id_or_email->user_id;
-					$user = get_user_by( 'id' , $id );
+					$id   = (int) $id_or_email->user_id;
+					$user = get_user_by( 'id', $id );
 				}
 			} else {
 				$user = get_user_by( 'email', $id_or_email );
 			}
 
-			if ( $user && is_object( $user ) ) {
+			if ( $user ) {
 				$get_avatar = get_user_meta( $user->ID, 'easy-author-avatar-profile-image', true );
 				if ( $get_avatar ) {
 					$avatar_url = wp_get_attachment_image_url( $get_avatar );
