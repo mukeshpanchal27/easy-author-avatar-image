@@ -47,6 +47,15 @@ Yes, It is compatible with the latest WordPress.
 
 Yes. this plugin is translated ready. But If your language is not available you can make one. If you want to help us to translate this plugin to your language you are welcome.
 
+= Can my code react when a user's avatar changes? =
+
+Yes. The plugin fires two actions:
+
+* `eaai_avatar_updated( $user_id, $attachment_id, $old_attachment_id )` runs after a user sets or changes their avatar. `$old_attachment_id` is 0 when the user had no avatar before.
+* `eaai_avatar_deleted( $user_id, $old_attachment_id )` runs after a user's avatar is removed. This happens when the user deletes it on their profile, and when the image is deleted from the Media Library.
+
+Neither action runs when a profile is saved without changing the avatar.
+
 = Where can I suggest a new feature or report a bug? =
 
 Please use [the issue tracker on Easy Author Avatar Image's GitHub repo](https://github.com/mukeshpanchal27/easy-author-avatar-image/issues) as it's easier to keep track of issues there, rather than on the wordpress.org support forums.

@@ -124,8 +124,26 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 		}
 
 		public function delete_avatar_meta_for_attachment( $post_id ) {
+			$post_id = (int) $post_id;
+
+			// Find the users first, so the action below can name them. User meta is
+			// shared by every site on a network, so search all sites.
+			$user_ids = get_users(
+				array(
+					'blog_id'    => 0,
+					'fields'     => 'ID',
+					'meta_key'   => 'easy-author-avatar-profile-image', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+					'meta_value' => (string) $post_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+				)
+			);
+
 			// Remove this attachment from every user who uses it as their avatar.
 			delete_metadata( 'user', 0, 'easy-author-avatar-profile-image', $post_id, true );
+
+			foreach ( $user_ids as $user_id ) {
+				/** This action is documented in easy-author-avatar-image.php */
+				do_action( 'eaai_avatar_deleted', (int) $user_id, $post_id );
+			}
 		}
 
 		public function author_save_custom_img( $user_id ) {
@@ -142,16 +160,50 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 			}
 
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing
-			$attachment_id = absint( wp_unslash( $_POST['easy-author-avatar-image-id'] ) );
+			$attachment_id     = absint( wp_unslash( $_POST['easy-author-avatar-image-id'] ) );
+			$old_attachment_id = (int) get_user_meta( $user_id, 'easy-author-avatar-profile-image', true );
 
 			if ( $attachment_id ) {
 				// Only accept image attachments.
 				if ( ! wp_attachment_is_image( $attachment_id ) ) {
 					return;
 				}
+
+				// Saving the profile without changing the avatar is not an update.
+				if ( $attachment_id === $old_attachment_id ) {
+					return;
+				}
+
 				update_user_meta( $user_id, 'easy-author-avatar-profile-image', $attachment_id );
-			} else {
-				delete_user_meta( $user_id, 'easy-author-avatar-profile-image' );
+
+				/**
+				 * Fires after a user's avatar is set or changed.
+				 *
+				 * @since 1.7
+				 *
+				 * @param int $user_id           The user ID.
+				 * @param int $attachment_id     The new avatar attachment ID.
+				 * @param int $old_attachment_id The previous avatar attachment ID, or 0 when the user had none.
+				 */
+				do_action( 'eaai_avatar_updated', (int) $user_id, $attachment_id, $old_attachment_id );
+				return;
+			}
+
+			delete_user_meta( $user_id, 'easy-author-avatar-profile-image' );
+
+			if ( $old_attachment_id ) {
+				/**
+				 * Fires after a user's avatar is removed.
+				 *
+				 * This runs when the user deletes the avatar on their profile, and when the
+				 * avatar image is deleted from the Media Library.
+				 *
+				 * @since 1.7
+				 *
+				 * @param int $user_id           The user ID.
+				 * @param int $old_attachment_id The removed avatar attachment ID.
+				 */
+				do_action( 'eaai_avatar_deleted', (int) $user_id, $old_attachment_id );
 			}
 		}
 
