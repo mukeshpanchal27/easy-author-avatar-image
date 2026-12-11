@@ -36,6 +36,11 @@
 	display: none !important;
 }
 
+/* Unsaved change notice below the buttons. */
+.easy-author-avatar-image-notice {
+	margin: 10px 0 0;
+}
+
 .easy-author-avatar-img {
 	margin-bottom: 10px;
 }
