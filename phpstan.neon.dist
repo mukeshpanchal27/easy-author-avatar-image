@@ -1,0 +1,5 @@
+parameters:
+	level: 5
+	paths:
+		- easy-author-avatar-image.php
+		- uninstall.php
