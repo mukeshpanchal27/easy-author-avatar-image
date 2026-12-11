@@ -85,7 +85,7 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 						<tr class="easy-author-avatar-image-user-profile-picture">
 							<th><?php esc_html_e( 'Profile Picture', 'easy-author-avatar-image' ); ?></th>
 							<td>
-								<img class="avatar avatar-96 photo easy-author-avatar-img<?php echo esc_attr( $button_class ); ?>" id="easy-author-avatar-image-custom" src="<?php echo isset( $avatar_url ) ? esc_url( $avatar_url ) : ''; ?>" width="96" height="96" alt="" />
+								<img class="avatar avatar-96 photo easy-author-avatar-img<?php echo esc_attr( $button_class ); ?>" id="easy-author-avatar-image-custom" src="<?php echo $avatar_url ? esc_url( $avatar_url ) : ''; ?>" width="96" height="96" alt="" />
 
 								<div class="easy-author-avatar-image-upload-action">
 
@@ -162,7 +162,7 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 				$user = get_user_by( 'email', $id_or_email );
 			}
 
-			if ( $user && is_object( $user ) ) {
+			if ( $user ) {
 				$get_avatar = get_user_meta( $user->ID, 'easy-author-avatar-profile-image', true );
 				if ( $get_avatar ) {
 					$avatar_url = wp_get_attachment_image_url( $get_avatar );

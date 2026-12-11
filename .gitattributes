@@ -9,6 +9,7 @@
 /composer.json export-ignore
 /composer.lock export-ignore
 /phpcs.xml.dist export-ignore
+/phpstan.neon.dist export-ignore
 /vendor export-ignore
 
 /.gitattributes export-ignore
