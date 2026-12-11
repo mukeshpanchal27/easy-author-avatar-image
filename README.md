@@ -31,6 +31,43 @@ Easy Author Avatar Image is a WordPress plugin that allows site administrators a
 **Q: Can I revert to the default avatar?**  
 A: Yes, simply remove your custom image from your profile.
 
+## Local development
+
+You need [Docker](https://www.docker.com/) and [Node.js](https://nodejs.org/).
+
+Start a local WordPress site with the plugin active:
+
+```bash
+npx @wordpress/env start
+```
+
+The site runs at http://localhost:8888. If that port is busy, `wp-env` picks the next free port and prints it. Log in at `/wp-admin` with the username `admin` and the password `password`.
+
+Other useful commands:
+
+```bash
+npx @wordpress/env stop                    # Stop the site
+npx @wordpress/env run cli wp plugin list  # Run a WP-CLI command
+npx @wordpress/env destroy                 # Delete the site and its data
+```
+
+To test on another WordPress or PHP version, create a `.wp-env.override.json` file. Git ignores it. For example, to test on the minimum supported WordPress version:
+
+```json
+{
+	"core": "WordPress/WordPress#6.9",
+	"phpVersion": "7.4"
+}
+```
+
+Run the code checks with Composer:
+
+```bash
+composer install
+composer lint     # PHPCS
+composer analyse  # PHPStan
+```
+
 ## License
 
 This plugin is licensed under the GPL v2 or later.
