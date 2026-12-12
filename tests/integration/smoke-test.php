@@ -297,6 +297,77 @@ final class EAAI_Smoke_Test {
 		$t->check( 'Meta for a missing image falls back to the default avatar, with no empty src', $has( $html, 'gravatar.com' ) && ! $has( $html, "src=''" ) );
 		update_user_meta( $author, 'easy-author-avatar-profile-image', $red );
 
+		WP_CLI::log( '--- Local default avatar (#33)' );
+		// admin_init does not run under WP-CLI, so register the setting and its sanitizer here.
+		$plugin->register_default_avatar_setting();
+		update_option( 'eaai_default_avatar', $post );
+		$t->check( 'A non-image cannot be the default avatar', 0 === (int) get_option( 'eaai_default_avatar' ) );
+
+		$default = self::image( 'eaai-smoke-default', array( 120, 120, 120 ), 800 );
+		update_post_meta( $default, '_wp_attachment_image_alt', 'Default test avatar' );
+		update_option( 'eaai_default_avatar', $default );
+		update_option( 'avatar_default', 'eaai_local' );
+
+		$choices = $plugin->add_default_avatar_choice( array() );
+		$t->check( 'Settings > Discussion lists the local image choice', isset( $choices['eaai_local'] ) && $has( $choices['eaai_local'], 'eaai-default-avatar-choose' ) && $has( $choices['eaai_local'], 'name="eaai_default_avatar"' ) );
+
+		$t->check( 'A user without a custom avatar gets the local default', $has( get_avatar_url( $plain ), 'eaai-smoke-default' ) );
+		$t->check( 'A guest email gets the local default', $has( get_avatar_url( 'nobody@example.test' ), 'eaai-smoke-default' ) );
+		$t->check( 'A user with a custom avatar keeps it', $has( get_avatar_url( $author ), 'eaai-smoke-red' ) );
+		$t->check( 'A pingback still gets no avatar', ! $has( get_avatar_url( $c_ping ), 'eaai-smoke-default' ) );
+
+		$url = get_avatar_url( $plain, array( 'size' => 300 ) );
+		$t->check( 'The local default uses the right size', $has( $url, 'eaai-smoke-default-300x300' ), basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ) );
+
+		$html = get_avatar( $plain, 48 );
+		$t->check( 'The local default has the avatar-default class', $has( $html, 'avatar-default' ) );
+		$t->check( 'The local default uses its Media Library alt text', 'Default test avatar' === $alt_of( $html ), $alt_of( $html ) );
+
+		$t->check(
+			'The Discussion page preview shows the local image',
+			$has(
+				get_avatar_url(
+					'preview@example.test',
+					array(
+						'default'       => 'eaai_local',
+						'force_default' => true,
+					)
+				),
+				'eaai-smoke-default'
+			)
+		);
+		$t->check(
+			'Other Discussion page previews are unchanged',
+			$has(
+				get_avatar_url(
+					'preview@example.test',
+					array(
+						'default'       => 'identicon',
+						'force_default' => true,
+					)
+				),
+				'd=identicon'
+			)
+		);
+
+		$user_data = rest_do_request( new WP_REST_Request( 'GET', '/wp/v2/users/' . $plain ) )->get_data();
+		$t->check( 'REST API avatar_urls use the local default', $has( $user_data['avatar_urls']['48'] ?? '', 'eaai-smoke-default' ) );
+
+		delete_option( 'eaai_default_avatar' );
+		$t->check( 'Without a chosen image, Gravatar gets Mystery Person', $has( get_avatar_url( $plain ), 'd=mm' ), (string) get_avatar_url( $plain ) );
+
+		update_option( 'eaai_default_avatar', $default );
+		wp_delete_attachment( $default, true );
+		$t->check( 'Deleting the default image clears the setting', ! get_option( 'eaai_default_avatar' ) && 'mystery' === get_option( 'avatar_default' ) );
+
+		update_option( 'avatar_default', 'eaai_local' );
+		easy_author_avatar_image::reset_avatar_default();
+		$t->check( 'Deactivation switches the setting back to Mystery Person', 'mystery' === get_option( 'avatar_default' ) );
+
+		// Leave the choice selected, so the uninstall check below can see it removed.
+		update_option( 'eaai_default_avatar', $red );
+		update_option( 'avatar_default', 'eaai_local' );
+
 		WP_CLI::log( '--- Uninstall (#23)' );
 		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 			// Core constant that uninstall.php checks, so it has no plugin prefix.
@@ -310,6 +381,7 @@ final class EAAI_Smoke_Test {
 			)
 		);
 		$t->check( 'uninstall.php removes all avatar user meta', array() === $left, count( $left ) . ' users left' );
+		$t->check( 'uninstall.php removes the default avatar setting', ! get_option( 'eaai_default_avatar' ) && 'mystery' === get_option( 'avatar_default' ) );
 
 		// Give the Author their avatar back, for a front-end check after this script.
 		update_user_meta( $author, 'easy-author-avatar-profile-image', $red );

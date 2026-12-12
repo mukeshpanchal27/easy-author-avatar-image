@@ -44,3 +44,9 @@
 .easy-author-avatar-img {
 	margin-bottom: 10px;
 }
+
+/* Settings > Discussion: line the help text up with the choice's label. */
+.eaai-default-avatar-description {
+	display: block;
+	margin: 6px 0 0 24px;
+}
