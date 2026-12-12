@@ -21,8 +21,22 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 		private $plugin_name = 'easy-author-avatar-image';
 		private $version     = '1.6.1';
 
+		/**
+		 * Value stored in the core avatar_default option when the local default avatar is chosen.
+		 */
+		const DEFAULT_AVATAR_KEY = 'eaai_local';
+
+		/**
+		 * Option that holds the attachment ID of the local default avatar.
+		 */
+		const DEFAULT_AVATAR_OPTION = 'eaai_default_avatar';
+
 		public function __construct() {
 			add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_styles_scripts' ] );
+			add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_discussion_scripts' ] );
+			add_action( 'admin_init', [ $this, 'register_default_avatar_setting' ] );
+			add_filter( 'avatar_defaults', [ $this, 'add_default_avatar_choice' ] );
+			add_action( 'delete_attachment', [ $this, 'delete_default_avatar_for_attachment' ] );
 			add_action( 'show_user_profile', [ $this, 'admin_author_img_upload' ] );
 			add_action( 'edit_user_profile', [ $this, 'admin_author_img_upload' ] );
 			add_action( 'personal_options_update', [ $this, 'author_save_custom_img' ] );
@@ -62,6 +76,115 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 					'_change_button_text'    => __( 'Change Profile Picture', 'easy-author-avatar-image' ),
 				)
 			);
+		}
+
+		/**
+		 * Load the default avatar picker on Settings > Discussion.
+		 *
+		 * @param string $hook_suffix The current admin page.
+		 */
+		public function enqueue_discussion_scripts( $hook_suffix ) {
+			if ( 'options-discussion.php' !== $hook_suffix ) {
+				return;
+			}
+
+			wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/easy-author-avatar-image.css', array(), $this->version, 'all' );
+
+			wp_enqueue_media();
+
+			wp_enqueue_script( $this->plugin_name . '-settings', plugin_dir_url( __FILE__ ) . 'js/easy-author-avatar-image-settings.js', array( 'media-views' ), $this->version, true );
+
+			wp_localize_script(
+				$this->plugin_name . '-settings',
+				'eaaiDefaultAvatar',
+				array(
+					'title'  => __( 'Choose Default Avatar', 'easy-author-avatar-image' ),
+					'button' => __( 'Use as Default Avatar', 'easy-author-avatar-image' ),
+					'change' => __( 'Change Image', 'easy-author-avatar-image' ),
+				)
+			);
+		}
+
+		/**
+		 * Save the default avatar image with the other Discussion settings.
+		 */
+		public function register_default_avatar_setting() {
+			register_setting(
+				'discussion',
+				self::DEFAULT_AVATAR_OPTION,
+				array(
+					'type'              => 'integer',
+					'default'           => 0,
+					'sanitize_callback' => array( $this, 'sanitize_default_avatar' ),
+				)
+			);
+		}
+
+		/**
+		 * Accept only image attachments as the default avatar.
+		 *
+		 * @param mixed $value Submitted attachment ID.
+		 * @return int Attachment ID, or 0.
+		 */
+		public function sanitize_default_avatar( $value ) {
+			$attachment_id = absint( $value );
+
+			return ( $attachment_id && wp_attachment_is_image( $attachment_id ) ) ? $attachment_id : 0;
+		}
+
+		/**
+		 * Add the local image to the "Default Avatar" choices on Settings > Discussion.
+		 *
+		 * WordPress prints each choice's label without escaping, so the label can hold
+		 * the picker button and the hidden field. WordPress adds the radio button and a
+		 * preview, which filter_avatar_data() fills with the chosen image.
+		 *
+		 * @param array $defaults Default avatar choices, keyed by value.
+		 * @return array
+		 */
+		public function add_default_avatar_choice( $defaults ) {
+			$attachment_id = (int) get_option( self::DEFAULT_AVATAR_OPTION, 0 );
+			$has_image     = $attachment_id && wp_get_attachment_image_url( $attachment_id );
+
+			ob_start();
+			?>
+			<?php esc_html_e( 'Local image', 'easy-author-avatar-image' ); ?>
+			<input type="hidden" name="<?php echo esc_attr( self::DEFAULT_AVATAR_OPTION ); ?>" id="eaai-default-avatar-id" value="<?php echo $has_image ? esc_attr( (string) $attachment_id ) : ''; ?>" />
+			<button type="button" class="button" id="eaai-default-avatar-choose">
+				<?php $has_image ? esc_html_e( 'Change Image', 'easy-author-avatar-image' ) : esc_html_e( 'Choose Image', 'easy-author-avatar-image' ); ?>
+			</button>
+			<span class="description eaai-default-avatar-description">
+				<?php esc_html_e( 'Shown to everyone without their own profile picture, including people who have a Gravatar. These avatars are not loaded from Gravatar.', 'easy-author-avatar-image' ); ?>
+			</span>
+			<?php
+			$defaults[ self::DEFAULT_AVATAR_KEY ] = trim( (string) ob_get_clean() );
+
+			return $defaults;
+		}
+
+		/**
+		 * Stop using the default avatar image when it is deleted from the Media Library.
+		 *
+		 * @param int $post_id The attachment being deleted.
+		 */
+		public function delete_default_avatar_for_attachment( $post_id ) {
+			if ( (int) get_option( self::DEFAULT_AVATAR_OPTION, 0 ) !== (int) $post_id ) {
+				return;
+			}
+
+			delete_option( self::DEFAULT_AVATAR_OPTION );
+			self::reset_avatar_default();
+		}
+
+		/**
+		 * Switch the "Default Avatar" setting back to Mystery Person when it uses the local image.
+		 *
+		 * Without the plugin, WordPress would send the unknown value to Gravatar.
+		 */
+		public static function reset_avatar_default() {
+			if ( self::DEFAULT_AVATAR_KEY === get_option( 'avatar_default' ) ) {
+				update_option( 'avatar_default', 'mystery' );
+			}
 		}
 
 		public function admin_author_img_upload( $user ) {
@@ -224,33 +347,79 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 				return $args;
 			}
 
-			// Keep the default avatar when it is asked for, for example on Settings > Discussion.
+			// WordPress shows no avatar for some comment types, such as pingbacks.
+			if ( $this->is_comment_without_avatar( $id_or_email ) ) {
+				return $args;
+			}
+
+			// The default avatar is asked for, for example on Settings > Discussion.
 			if ( ! empty( $args['force_default'] ) ) {
-				return $args;
+				return $this->apply_default_avatar( $args );
 			}
 
-			$user_id = $this->get_avatar_user_id( $id_or_email );
-			if ( ! $user_id ) {
-				return $args;
-			}
+			$user_id       = $this->get_avatar_user_id( $id_or_email );
+			$attachment_id = $user_id ? (int) get_user_meta( $user_id, 'easy-author-avatar-profile-image', true ) : 0;
+			$url           = $attachment_id ? $this->get_image_url( $attachment_id, $args ) : false;
 
-			$attachment_id = (int) get_user_meta( $user_id, 'easy-author-avatar-profile-image', true );
-			if ( ! $attachment_id ) {
-				return $args;
-			}
-
-			$size = (int) $args['size'];
-			$url  = wp_get_attachment_image_url( $attachment_id, [ $size, $size ] );
-
-			// Keep the default avatar when the attachment no longer exists.
+			// No custom avatar, or its image no longer exists.
 			if ( ! $url ) {
-				return $args;
+				return $this->apply_default_avatar( $args );
 			}
 
 			$args['url']          = $url;
 			$args['found_avatar'] = true;
 
-			// Use the image's Media Library alt text when the caller gave none.
+			return $this->apply_alt_text( $args, $attachment_id );
+		}
+
+		/**
+		 * Use the local default avatar when the "Default Avatar" setting selects it.
+		 *
+		 * @param array $args Avatar arguments.
+		 * @return array Avatar arguments.
+		 */
+		private function apply_default_avatar( $args ) {
+			if ( self::DEFAULT_AVATAR_KEY !== $args['default'] ) {
+				return $args;
+			}
+
+			$attachment_id = (int) get_option( self::DEFAULT_AVATAR_OPTION, 0 );
+			$url           = $attachment_id ? $this->get_image_url( $attachment_id, $args ) : false;
+
+			// No image is chosen, or it no longer exists. Gravatar does not know our
+			// value, so ask it for Mystery Person instead.
+			if ( ! $url ) {
+				$args['default'] = 'mm';
+				return $args;
+			}
+
+			// found_avatar stays false, so get_avatar() adds the avatar-default class.
+			$args['url'] = $url;
+
+			return $this->apply_alt_text( $args, $attachment_id );
+		}
+
+		/**
+		 * Get the URL of an image at the requested avatar size.
+		 *
+		 * @param int   $attachment_id Image attachment ID.
+		 * @param array $args          Avatar arguments.
+		 * @return string|false Image URL, or false when the image does not exist.
+		 */
+		private function get_image_url( $attachment_id, $args ) {
+			$size = (int) $args['size'];
+
+			return wp_get_attachment_image_url( $attachment_id, [ $size, $size ] );
+		}
+
+		/**
+		 * Use the image's Media Library alt text when the caller gave none.
+		 *
+		 * @param array $args          Avatar arguments.
+		 * @param int   $attachment_id Image attachment ID.
+		 * @return array Avatar arguments.
+		 */
+		private function apply_alt_text( $args, $attachment_id ) {
 			if ( empty( $args['alt'] ) ) {
 				$alt = trim( (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) );
 				if ( '' !== $alt ) {
@@ -259,6 +428,20 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 			}
 
 			return $args;
+		}
+
+		/**
+		 * Whether the avatar request is for a comment type that WordPress shows no avatar for.
+		 *
+		 * @param mixed $id_or_email User ID, email, WP_User, WP_Post or WP_Comment.
+		 * @return bool
+		 */
+		private function is_comment_without_avatar( $id_or_email ) {
+			if ( is_object( $id_or_email ) && isset( $id_or_email->comment_ID ) ) {
+				$id_or_email = get_comment( $id_or_email );
+			}
+
+			return $id_or_email instanceof WP_Comment && ! is_avatar_comment_type( get_comment_type( $id_or_email ) );
 		}
 
 		/**
@@ -283,11 +466,7 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 			} elseif ( $id_or_email instanceof WP_Post ) {
 				$user = get_user_by( 'id', (int) $id_or_email->post_author );
 			} elseif ( $id_or_email instanceof WP_Comment ) {
-				// WordPress shows no avatar for some comment types, such as pingbacks.
-				if ( ! is_avatar_comment_type( get_comment_type( $id_or_email ) ) ) {
-					return 0;
-				}
-
+				// filter_avatar_data() has already skipped comment types without avatars.
 				if ( ! empty( $id_or_email->user_id ) ) {
 					$user = get_user_by( 'id', (int) $id_or_email->user_id );
 				}
@@ -325,4 +504,6 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 	}
 
 	$eaai_plugin = new easy_author_avatar_image();
+
+	register_deactivation_hook( __FILE__, array( 'easy_author_avatar_image', 'reset_avatar_default' ) );
 }

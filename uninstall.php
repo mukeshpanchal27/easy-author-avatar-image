@@ -32,8 +32,14 @@ eaai_delete_plugin_option();
 delete_metadata( 'user', 0, 'easy-author-avatar-profile-image', '', true );
 
 /**
- * Delete the current site's option.
+ * Delete the current site's options.
  */
 function eaai_delete_plugin_option(): void {
 	delete_option( 'easy_author_avatar_image_option' );
+	delete_option( 'eaai_default_avatar' );
+
+	// Without the plugin, WordPress would send this unknown value to Gravatar.
+	if ( 'eaai_local' === get_option( 'avatar_default' ) ) {
+		update_option( 'avatar_default', 'mystery' );
+	}
 }
