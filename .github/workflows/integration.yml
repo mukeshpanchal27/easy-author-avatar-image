@@ -1,0 +1,74 @@
+name: Integration Tests
+
+on:
+  push:
+    branches:
+      - trunk
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: PHP ${{ matrix.php }}, WordPress ${{ matrix.wp-label }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Minimum versions from the plugin header.
+          - php: '7.4'
+            wp: 'WordPress/WordPress#6.9'
+            wp-label: '6.9'
+          # Latest WordPress release. An empty value keeps "core": null from .wp-env.json.
+          - php: '8.4'
+            wp: ''
+            wp-label: 'latest'
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Start WordPress
+        run: |
+          if [ -n "$WP_CORE" ]; then
+            export WP_ENV_CORE="$WP_CORE"
+          fi
+          npm run wp-env start
+        env:
+          WP_ENV_PHP_VERSION: ${{ matrix.php }}
+          WP_CORE: ${{ matrix.wp }}
+
+      - name: Log PHP errors to a file
+        run: |
+          npm run wp-env run cli -- wp config set WP_DEBUG_LOG true --raw
+          npm run wp-env run cli -- wp config set WP_DEBUG_DISPLAY false --raw
+
+      - name: Run the smoke test
+        run: npm run wp-env run cli -- wp eval-file wp-content/plugins/easy-author-avatar-image/tests/integration/smoke-test.php
+
+      - name: Load the test post on the front end
+        run: |
+          status=$(curl -s -o page.html -w '%{http_code}' -L 'http://localhost:8888/?name=eaai-smoke-post')
+          echo "HTTP $status"
+          test "$status" = 200
+          grep -q 'eaai-smoke-red' page.html
+
+      - name: Check the PHP error log is empty
+        if: ${{ always() }}
+        run: |
+          npm run wp-env run cli -- bash -c 'if [ -s wp-content/debug.log ]; then cat wp-content/debug.log; exit 1; fi; echo "No PHP notices, warnings or errors."'
