@@ -47,6 +47,14 @@ Yes, It is compatible with the latest WordPress.
 
 Yes. this plugin is translated ready. But If your language is not available you can make one. If you want to help us to translate this plugin to your language you are welcome.
 
+= Can I replace Mystery Person with my own image? =
+
+Yes. Go to Settings > Discussion. Under "Default Avatar", select "Local image", press "Choose Image", pick an image from the Media Library, and save.
+
+Everyone without their own profile picture then sees this image, including people who have a Gravatar. These avatars are not loaded from Gravatar.
+
+If you delete the image from the Media Library, or deactivate the plugin, the setting goes back to Mystery Person.
+
 = Can my code react when a user's avatar changes? =
 
 Yes. The plugin fires two actions:
