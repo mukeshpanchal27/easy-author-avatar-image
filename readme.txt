@@ -1,51 +1,73 @@
 === Easy Author Avatar Image ===
 Contributors: mukesh27
-Tags: avatar, user profile, gravatar, custom photo, profile
+Tags: avatar, user profile, gravatar, custom photo, privacy
 Donate link: https://www.paypal.com/paypalme/mukeshpanchal27
 Tested up to: 7.2
 Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Upload an author image right from your profile page with the click of a button.
+Add a profile picture from the Media Library, set a local default avatar, and stop loading avatars from Gravatar.
 
 == Description ==
 
-Easy Author Avatar Image gives you the option to do exactly that - easily add an author image to your profile page. Once you install this plugin, you'll have a new option in the Your Profile tab (under Users) called Profile Picture, complete with a media upload box that allows you to upload your very own author picture. 
+Easy Author Avatar Image lets each user pick their own profile picture from the Media Library. You don't need a Gravatar account, and there is nothing to set up.
 
-Whether you call it an avatar, an author image, or an author picture, Easy Author Avatar Image is a "Works Out Of The Box" solution to a common problem.
+After you activate the plugin, go to Users > Profile. You'll see a new Profile Picture section. Press the button, choose or upload an image, and save your profile.
+
+= Features =
+
+* **Profile picture from the Media Library.** Users who can upload files, such as Authors, Editors and Administrators, can set their own picture. Administrators can also set a picture for other users.
+* **Shown everywhere WordPress shows an avatar.** This includes comments, the admin screens, the block editor, the Avatar block and the REST API.
+* **Alt text.** The avatar uses the Alt Text you set for the image in the Media Library.
+* **Local default avatar.** Choose your own image to replace Mystery Person for everyone without a profile picture.
+* **Never load avatars from Gravatar.** One setting stops all avatar requests to gravatar.com, so visitors' browsers do not send email hashes or IP addresses to Gravatar.
+* **Clean uninstall.** Deleting the plugin removes its settings and each user's profile picture choice. The images stay in the Media Library.
 
 = What's Next =
 
 If you find this plugin useful, please leave a good rating and consider checking out my other plugins:
 
-* <a href="https://wordpress.org/plugins/enhanced-comment-validation/" rel="friend" title="Enhanced Comment Validation">Enhanced Comment Validation</a> - Setup a comment validation for comment form.
+* <a href="https://wordpress.org/plugins/enhanced-comment-validation/" rel="friend" title="Enhanced Comment Validation">Enhanced Comment Validation</a> - Set up validation for the comment form.
 
-* <a href="https://wordpress.org/plugins/easy-maintenance-mode-by-wpkoder/" rel="friend" title="Easy Maintenance Mode">Easy Maintenance Mode</a> - Setup a Maintenance Mode for your website.
+* <a href="https://wordpress.org/plugins/easy-maintenance-mode-by-wpkoder/" rel="friend" title="Easy Maintenance Mode">Easy Maintenance Mode</a> - Set up a maintenance mode for your website.
 
 * <a href="https://wordpress.org/plugins/landing-page-for-wc-categories-tags/" rel="friend" title="Landing page for WC Archive Pages">Landing page for WC Archive Pages</a> - allow you to add Rich text for your WooCommerce archive( Shop, Product Category, Product Tags ) pages.
 
 == Installation ==
 
-1. Download the plugin from the plugin directory. 
-2. Navigate to Plugins, then click on Add New. 
-3. Click on Upload.
-4. Find the file you downloaded (easy-author-avatar-image.zip) and upload it.
-5. Activate the plugin through the 'Plugins' menu in WordPress
-6. Go to Users->Profile, or click Add Profile Picture under the plugin name on the Plugins screen, and get started! Users who can upload files, such as Authors, Editors and Administrators, can set their own image. Administrators can also set an image for other users.
+1. Go to Plugins > Add New Plugin.
+2. Search for "Easy Author Avatar Image".
+3. Press Install Now, then Activate.
+4. Go to Users > Profile, or click Add Profile Picture under the plugin name on the Plugins screen.
+
+Optional: go to Settings > Discussion to choose a local default avatar, or to stop loading avatars from Gravatar.
 
 == Frequently Asked Questions ==
 
-= Does this plugin work with PHP 8? =
-Yes.
+= What are the requirements? =
 
-= Is this plugin working with the latest WordPress versions? =
-
-Yes, It is compatible with the latest WordPress.
+WordPress 6.9 or later, and PHP 7.4 or later. The plugin is tested with PHP 7.4 up to PHP 8.4.
 
 = Can I use this plugin in my language? =
 
-Yes. this plugin is translated ready. But If your language is not available you can make one. If you want to help us to translate this plugin to your language you are welcome.
+Yes. The plugin is ready for translation. If your language is missing, you can help translate it on [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/easy-author-avatar-image/).
+
+= Who can set a profile picture? =
+
+Users who can upload files, such as Authors, Editors and Administrators, can set their own picture. Administrators can also set a picture for other users on the Edit User screen. Subscribers cannot upload files, so an Administrator sets their picture.
+
+= Where does the profile picture show? =
+
+Everywhere WordPress shows an avatar: comments, the admin bar, the Users screen, the block editor, the Avatar block and the REST API. It also shows on comments a user wrote while logged out, when the comment email matches their account.
+
+Theme and plugin code that calls `get_avatar()`, `get_avatar_url()` or `get_avatar_data()` gets the profile picture too.
+
+= How do I set the avatar's alt text? =
+
+Edit the image in the Media Library and fill in its Alt Text. The avatar uses that text. This also works for the local default avatar.
+
+If a theme or plugin passes its own alt text when it shows the avatar, the plugin keeps that text.
 
 = Can I replace Mystery Person with my own image? =
 
@@ -87,7 +109,7 @@ In addition, if you like the plugin then I'd love for you to leave a review. Tel
 
 == Screenshots ==
 
-1. Upload Custom Avatar Image
+1. The Profile Picture section on the Profile page.
 2. Choose a profile picture from the Media Library. The avatar uses the image's Alt Text.
 3. Settings > Discussion: use a local image as the default avatar, and never load avatars from Gravatar.
 4. Profile pictures and the local default avatar in post comments.
