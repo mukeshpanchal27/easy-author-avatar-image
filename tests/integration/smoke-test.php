@@ -364,7 +364,65 @@ final class EAAI_Smoke_Test {
 		easy_author_avatar_image::reset_avatar_default();
 		$t->check( 'Deactivation switches the setting back to Mystery Person', 'mystery' === get_option( 'avatar_default' ) );
 
-		// Leave the choice selected, so the uninstall check below can see it removed.
+		WP_CLI::log( '--- Never load avatars from Gravatar (#34)' );
+		update_option( 'eaai_disable_gravatar', 'yes' );
+		$t->check( 'The setting is stored as 1', 1 === (int) get_option( 'eaai_disable_gravatar' ) );
+
+		$no_gravatar = static function ( $value ) use ( $has ) {
+			return ! $has( $value, 'gravatar.com' );
+		};
+		$mystery     = 'images/mystery-person.svg';
+		$t->check( 'The bundled Mystery Person image ships with the plugin', file_exists( dirname( __DIR__, 2 ) . '/' . $mystery ) );
+
+		$expected = array(
+			'mystery'          => $mystery,
+			'blank'            => 'wp-includes/images/blank.gif',
+			'gravatar_default' => $mystery,
+			'identicon'        => $mystery,
+			'retro'            => $mystery,
+		);
+		foreach ( $expected as $choice => $file ) {
+			update_option( 'avatar_default', $choice );
+			$url = get_avatar_url( $plain );
+			$t->check( "Default Avatar \"$choice\": local image, no Gravatar", $has( $url, $file ) && $no_gravatar( $url ), basename( (string) $url ) );
+		}
+
+		$local = self::image( 'eaai-smoke-local', array( 90, 160, 90 ), 300 );
+		update_option( 'eaai_default_avatar', $local );
+		update_option( 'avatar_default', 'eaai_local' );
+		$t->check( 'Default Avatar "Local image": the chosen image', $has( get_avatar_url( $plain ), 'eaai-smoke-local' ) );
+		delete_option( 'eaai_default_avatar' );
+		$t->check( 'Local image with no image chosen: Mystery Person, no Gravatar', $has( get_avatar_url( $plain ), $mystery ) );
+
+		update_option( 'avatar_default', 'identicon' );
+		$t->check( 'A user with a custom avatar keeps it', $has( get_avatar_url( $author ), 'eaai-smoke-red' ) );
+		$t->check( 'A guest email: Mystery Person, no Gravatar', $has( get_avatar_url( 'nobody@example.test' ), $mystery ) );
+		$t->check( 'A pingback still gets no avatar', ! get_avatar_url( $c_ping ) );
+
+		$html = get_avatar( $plain, 48 ) . get_avatar( 'nobody@example.test', 48 ) . get_avatar( $c_guest, 48 ) . do_blocks( '<!-- wp:avatar {"userId":' . $plain . ',"size":64} /-->' );
+		$t->check( 'get_avatar() and the Avatar block load nothing from Gravatar, srcset included', $no_gravatar( $html ) );
+		$t->check( 'The fallback has the avatar-default class', $has( get_avatar( $plain, 48 ), 'avatar-default' ) );
+
+		$previews = '';
+		foreach ( array( 'mystery', 'blank', 'gravatar_default', 'identicon', 'wavatar', 'monsterid', 'retro', 'robohash', 'initials', 'color' ) as $choice ) {
+			$previews .= get_avatar_url(
+				'preview@example.test',
+				array(
+					'default'       => $choice,
+					'force_default' => true,
+				)
+			);
+		}
+		$t->check( 'Every Discussion page preview loads nothing from Gravatar', $no_gravatar( $previews ) );
+
+		$user_data = rest_do_request( new WP_REST_Request( 'GET', '/wp/v2/users/' . $plain ) )->get_data();
+		$t->check( 'REST API avatar_urls load nothing from Gravatar', $no_gravatar( implode( ' ', $user_data['avatar_urls'] ?? array( 'gravatar.com' ) ) ) );
+
+		update_option( 'eaai_disable_gravatar', '' );
+		$t->check( 'With the setting off, Gravatar is used again', $has( get_avatar_url( $plain ), 'gravatar.com' ) );
+
+		// Leave the settings on, so the uninstall check below can see them removed.
+		update_option( 'eaai_disable_gravatar', 1 );
 		update_option( 'eaai_default_avatar', $red );
 		update_option( 'avatar_default', 'eaai_local' );
 
@@ -382,6 +440,7 @@ final class EAAI_Smoke_Test {
 		);
 		$t->check( 'uninstall.php removes all avatar user meta', array() === $left, count( $left ) . ' users left' );
 		$t->check( 'uninstall.php removes the default avatar setting', ! get_option( 'eaai_default_avatar' ) && 'mystery' === get_option( 'avatar_default' ) );
+		$t->check( 'uninstall.php removes the Gravatar setting', ! get_option( 'eaai_disable_gravatar' ) );
 
 		// Give the Author their avatar back, for a front-end check after this script.
 		update_user_meta( $author, 'easy-author-avatar-profile-image', $red );

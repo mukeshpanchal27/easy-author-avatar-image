@@ -55,6 +55,17 @@ Everyone without their own profile picture then sees this image, including peopl
 
 If you delete the image from the Media Library, or deactivate the plugin, the setting goes back to Mystery Person.
 
+= Can I stop loading avatars from Gravatar? =
+
+Yes. Go to Settings > Discussion, tick "Never load avatars from Gravatar", and save. Your site then makes no avatar requests to gravatar.com, so visitors' browsers do not send email hashes or IP addresses to Gravatar.
+
+People without their own profile picture see the Default Avatar from your site instead:
+
+* Mystery Person shows a Mystery Person image that comes with the plugin.
+* Blank shows a transparent image.
+* Local image shows the image you chose.
+* Gravatar Logo and the generated choices, such as Identicon, are made by Gravatar. They show Mystery Person while this setting is on.
+
 = Can my code react when a user's avatar changes? =
 
 Yes. The plugin fires two actions:

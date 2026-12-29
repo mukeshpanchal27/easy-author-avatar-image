@@ -31,6 +31,11 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 		 */
 		const DEFAULT_AVATAR_OPTION = 'eaai_default_avatar';
 
+		/**
+		 * Option that turns off every avatar request to Gravatar.
+		 */
+		const DISABLE_GRAVATAR_OPTION = 'eaai_disable_gravatar';
+
 		public function __construct() {
 			add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_styles_scripts' ] );
 			add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_discussion_scripts' ] );
@@ -118,6 +123,53 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 					'sanitize_callback' => array( $this, 'sanitize_default_avatar' ),
 				)
 			);
+
+			register_setting(
+				'discussion',
+				self::DISABLE_GRAVATAR_OPTION,
+				array(
+					'type'              => 'boolean',
+					'default'           => false,
+					'sanitize_callback' => array( $this, 'sanitize_checkbox' ),
+				)
+			);
+
+			// Core hides rows with this class when "Show Avatars" is off.
+			add_settings_field(
+				self::DISABLE_GRAVATAR_OPTION,
+				__( 'Gravatar', 'easy-author-avatar-image' ),
+				array( $this, 'render_disable_gravatar_field' ),
+				'discussion',
+				'avatars',
+				array(
+					'class' => 'avatar-settings' . ( get_option( 'show_avatars' ) ? '' : ' hide-if-js' ),
+				)
+			);
+		}
+
+		/**
+		 * Store a checkbox as 1 or 0.
+		 *
+		 * @param mixed $value Submitted value.
+		 * @return int
+		 */
+		public function sanitize_checkbox( $value ) {
+			return empty( $value ) ? 0 : 1;
+		}
+
+		/**
+		 * Print the "Never load avatars from Gravatar" checkbox on Settings > Discussion.
+		 */
+		public function render_disable_gravatar_field() {
+			?>
+			<label for="<?php echo esc_attr( self::DISABLE_GRAVATAR_OPTION ); ?>">
+				<input type="checkbox" id="<?php echo esc_attr( self::DISABLE_GRAVATAR_OPTION ); ?>" name="<?php echo esc_attr( self::DISABLE_GRAVATAR_OPTION ); ?>" value="1" <?php checked( self::is_gravatar_disabled() ); ?> />
+				<?php esc_html_e( 'Never load avatars from Gravatar', 'easy-author-avatar-image' ); ?>
+			</label>
+			<p class="description">
+				<?php esc_html_e( 'People without their own profile picture see the Default Avatar from this site instead. Mystery Person, Blank and Local image work without Gravatar. Gravatar Logo and the generated choices, such as Identicon, are made by Gravatar, so they show Mystery Person while this is on.', 'easy-author-avatar-image' ); ?>
+			</p>
+			<?php
 		}
 
 		/**
@@ -379,24 +431,54 @@ if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 		 * @return array Avatar arguments.
 		 */
 		private function apply_default_avatar( $args ) {
-			if ( self::DEFAULT_AVATAR_KEY !== $args['default'] ) {
-				return $args;
-			}
+			if ( self::DEFAULT_AVATAR_KEY === $args['default'] ) {
+				$attachment_id = (int) get_option( self::DEFAULT_AVATAR_OPTION, 0 );
+				$url           = $attachment_id ? $this->get_image_url( $attachment_id, $args ) : false;
 
-			$attachment_id = (int) get_option( self::DEFAULT_AVATAR_OPTION, 0 );
-			$url           = $attachment_id ? $this->get_image_url( $attachment_id, $args ) : false;
+				if ( $url ) {
+					// found_avatar stays false, so get_avatar() adds the avatar-default class.
+					$args['url'] = $url;
 
-			// No image is chosen, or it no longer exists. Gravatar does not know our
-			// value, so ask it for Mystery Person instead.
-			if ( ! $url ) {
+					return $this->apply_alt_text( $args, $attachment_id );
+				}
+
+				// No image is chosen, or it no longer exists. Gravatar does not know our
+				// value, so ask it for Mystery Person instead.
 				$args['default'] = 'mm';
-				return $args;
 			}
 
-			// found_avatar stays false, so get_avatar() adds the avatar-default class.
-			$args['url'] = $url;
+			if ( self::is_gravatar_disabled() ) {
+				$args['url'] = self::get_local_fallback_url( $args['default'] );
+			}
 
-			return $this->apply_alt_text( $args, $attachment_id );
+			return $args;
+		}
+
+		/**
+		 * Whether the "Never load avatars from Gravatar" setting is on.
+		 *
+		 * @return bool
+		 */
+		public static function is_gravatar_disabled() {
+			return (bool) get_option( self::DISABLE_GRAVATAR_OPTION, false );
+		}
+
+		/**
+		 * Get a local image for a core "Default Avatar" choice, for use without Gravatar.
+		 *
+		 * Blank uses the transparent image that WordPress ships. Every other choice uses
+		 * the plugin's own Mystery Person image. Gravatar Logo and the generated choices,
+		 * such as Identicon, are made by Gravatar, so they have no local version.
+		 *
+		 * @param string|false $default_avatar The "Default Avatar" value, after WordPress maps it.
+		 * @return string Image URL.
+		 */
+		public static function get_local_fallback_url( $default_avatar ) {
+			if ( 'blank' === $default_avatar ) {
+				return includes_url( 'images/blank.gif' );
+			}
+
+			return plugins_url( 'images/mystery-person.svg', __FILE__ );
 		}
 
 		/**
