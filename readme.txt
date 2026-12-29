@@ -88,6 +88,9 @@ In addition, if you like the plugin then I'd love for you to leave a review. Tel
 == Screenshots ==
 
 1. Upload Custom Avatar Image
+2. Choose a profile picture from the Media Library. The avatar uses the image's Alt Text.
+3. Settings > Discussion: use a local image as the default avatar, and never load avatars from Gravatar.
+4. Profile pictures and the local default avatar in post comments.
 
 == Changelog ==
 
