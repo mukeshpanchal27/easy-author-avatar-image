@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Easy Author Avatar Image
  * Description: Upload an author image right from your profile page with the click of a button.
- * Version: 1.6.1
+ * Version: 1.7
  * Author: Mukesh Panchal
  * Author URI: https://mukeshpanchal.com/
  * Requires at least: 6.9
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'easy_author_avatar_image' ) ) {
 	class easy_author_avatar_image {
 		private $plugin_name = 'easy-author-avatar-image';
-		private $version     = '1.6.1';
+		private $version     = '1.7';
 
 		/**
 		 * Value stored in the core avatar_default option when the local default avatar is chosen.

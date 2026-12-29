@@ -3,7 +3,7 @@ Contributors: mukesh27
 Tags: avatar, user profile, gravatar, custom photo, privacy
 Donate link: https://www.paypal.com/paypalme/mukeshpanchal27
 Tested up to: 7.2
-Stable tag: 1.6.1
+Stable tag: 1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,6 +116,20 @@ In addition, if you like the plugin then I'd love for you to leave a review. Tel
 
 == Changelog ==
 
+= 1.7 =
+* Added: Use your own image as the site-wide default avatar, in place of Mystery Person
+* Added: A setting to never load avatars from Gravatar
+* Added: The avatar uses the image's Alt Text from the Media Library
+* Added: Profile pictures now show in the block editor, the Avatar block, the REST API and get_avatar_url()
+* Added: The eaai_avatar_updated and eaai_avatar_deleted actions run when a user's avatar changes
+* Added: New screenshots, and a Live Preview on wordpress.org
+* Fix: The avatar uses an image size that matches the requested size, not always the 150px thumbnail
+* Fix: After changing or deleting the profile picture, a notice says to save the profile
+* Breaking: Removed the public get_easy_author_image() method and its get_avatar filter. Use the pre_get_avatar_data or get_avatar_data filters instead
+* Breaking: The plugin instance global is now $eaai_plugin, not $easy_author_avatar_image
+* Dev: Added CI with PHPCS, PHPStan, Plugin Check and integration tests on PHP 7.4 and 8.4
+* Dev: Added a wp-env setup for local development
+
 = 1.6.1 =
 * Fix: Load the plugin's CSS, JavaScript and the media library only on the profile screens, not on every admin screen
 * Fix: Apply the intended spacing between the Change and Delete profile picture buttons
@@ -157,3 +171,8 @@ In addition, if you like the plugin then I'd love for you to leave a review. Tel
 
 = 1.0 =
 * Initial release.
+
+== Upgrade Notice ==
+
+= 1.7 =
+Adds a local default avatar and a setting to stop loading avatars from Gravatar. For developers: get_easy_author_image() was removed, and the $easy_author_avatar_image global is now $eaai_plugin. See the changelog.
